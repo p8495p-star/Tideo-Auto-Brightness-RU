@@ -1,0 +1,30 @@
+name: Import upstream source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    name: Import verified upstream snapshot
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Merge upstream source and history
+        env:
+          UPSTREAM_SHA: e7e60def7b993bc43ce7f3455a4d3994e38d0efd
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/faded-penguin021/Tideo-Auto-Brightness.git
+          git fetch --no-tags upstream "$UPSTREAM_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$UPSTREAM_SHA"
+          git merge --allow-unrelated-histories --no-edit FETCH_HEAD
+          git push origin HEAD:main
