@@ -20,15 +20,37 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Merge upstream source and history
+      - name: Copy verified upstream snapshot without upstream workflow files
         env:
           UPSTREAM_SHA: e7e60def7b993bc43ce7f3455a4d3994e38d0efd
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git remote add upstream https://github.com/faded-penguin021/Tideo-Auto-Brightness.git
           git fetch --no-tags upstream "$UPSTREAM_SHA"
           test "$(git rev-parse FETCH_HEAD)" = "$UPSTREAM_SHA"
-          git merge --allow-unrelated-histories --no-edit FETCH_HEAD
+
+          upstream_dir="$RUNNER_TEMP/tideo-upstream"
+          mkdir -p "$upstream_dir"
+          git archive --format=tar FETCH_HEAD | tar -xf - -C "$upstream_dir"
+
+          # The repository Actions token can write source files but cannot add upstream
+          # .github/workflows files. Keep this repository's import workflow intact;
+          # the build/release workflows will be added separately through the GitHub app.
+          rsync -a --exclude='/.github/workflows/' "$upstream_dir/" ./
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+            exit 1
+          fi
+
+          # Guard: the only workflow file remains our import workflow; no upstream workflow
+          # definitions are included in this commit.
+          test -f .github/workflows/import-upstream.yml
+          test "$(git diff --cached --name-only | grep -c '^\.github/workflows/' || true)" -eq 0
+
+          git commit -m "chore: import upstream source snapshot e7e60de"
           git push origin HEAD:main
