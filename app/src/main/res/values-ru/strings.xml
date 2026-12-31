@@ -356,7 +356,7 @@
     <string name="curve_handoff_hysteresis_pct">Уровень возврата (процент от порога передачи управления)</string>
     <string name="curve_handoff_minimum">Минимум для этой кривой: %1$d лк</string>
     <string name="curve_handoff_raised">Передача управления будет при %1$d лк — это минимальное значение, при котором кривая достигает 90 %% максимальной яркости</string>
-    <string name="curve_handoff_unreachable">При 100 000 лк эта кривая не достигает 90 %% максимальной яркости, поэтому передача управления не сработает</string>
+    <string name="curve_handoff_unreachable">При 100 000 лк эта кривая не достигает 90 процентов максимальной яркости, поэтому передача управления не сработает</string>
     <string name="curve_handoff_exit">Возврат управления при освещённости ниже %1$d лк</string>
     <string name="curve_form2a">Согласование зоны 2 (form2A)</string>
     <string name="curve_form3a">Согласование зоны 3 (form3A)</string>
