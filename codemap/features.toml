@@ -1,0 +1,52 @@
+# Feature anchors for scripts/codemap.py, whose docstring states the format and what the map is.
+
+[circadian]
+anchors = ["SolarCalculator", "DynamicScaleEngine", "NightLightTemperatureRamp",
+           "ContextSolarTimes", "CircadianWindowProvider", "CircadianWindows",
+           "CircadianLocationStatus", "CircadianScaleRefresh", "ExperimentPrefsStore"]
+keywords = ["sunrise", "sunset", "solar", "circadian"]
+
+[night-light]
+anchors = ["NightLightTemperatureRamp", "NightLightTemperatureRoute", "NightLightVerdictStore",
+           "NightLightAnchorStore", "DisplayTogglesCoordinator", "SecureDisplayController",
+           "NightDisplayServiceBridge", "ColorDisplayBinder"]
+keywords = ["kelvin", "night"]
+
+[handoff]
+anchors = ["HandoffCoordinator", "HandoffRules", "HighBrightnessUpdates", "DisplayBrightnessReader",
+           "DisplayBrightnessDump", "DisplayCalibration", "DisplayCalibrationRun",
+           "DisplayCalibrationStore", "DisplayCalibrationTrace"]
+keywords = ["handoff", "hbm", "calibration"]
+
+[super-dimming]
+anchors = ["SuperDimmingCoordinator", "DimmingCoordinator", "DimmingPlan", "SoftwareDimming",
+           "SecureDimmingController", "DynamicScaleEngine"]
+keywords = ["dimming"]
+
+[contexts]
+anchors = ["ContextEngine", "ContextMatching", "ContextOverrideResolver", "SolarTimeTokens",
+           "ContextSolarTimes", "ContextRuleStore", "ContextOverrideConfig", "ContextSignalTokens",
+           "ContextBaselineStore", "ProfileApplier", "WifiInfoReader"]
+keywords = ["ssid", "trigger"]
+
+[privilege]
+anchors = ["PrivilegeManager", "ShizukuShell", "ShizukuGrantGateway", "ShizukuUserService"]
+keywords = ["shizuku", "privilege", "privileged"]
+
+[flash]
+anchors = ["AabFlash", "AabFlashHost", "AabToastAccessibilityService", "ToastDebugSink",
+           "FlashPrefsStore", "FlashVisibility", "Toaster"]
+keywords = ["flash", "toast"]
+
+[brightness-scale]
+anchors = ["BrightnessScalePrefs", "AndroidScreenBrightnessController"]
+keywords = ["scale"]
+
+[proximity]
+anchors = ["SwitchedProximitySource", "ProximityTracker", "ProximitySensorSource",
+           "AndroidProximitySensorSource", "hasProximitySensor"]
+keywords = ["proximity"]
+
+[open-source-notices]
+anchors = ["parseOpenSourceNotices", "OpenSourceLicensesContent", "OpenSourceLicensesScreen"]
+keywords = ["license", "notices"]

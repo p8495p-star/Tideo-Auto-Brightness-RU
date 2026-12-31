@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- F89 audit (G2R-F89): special "Usage access" appop — needed so per-app context rules can read
+         the foreground app; granted via the usage-access onboarding deep-link, not a runtime dialog. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- F89 audit: the context-rule location gate + once-a-day circadian sun refresh read location
+         from the foreground service while the UI is backgrounded (specialUse FGS, not a location FGS),
+         which needs background-location access on API 29+. Declared so the capability exists, but
+         DA-034 found no implemented second-stage "Allow all the time" request/deep-link; normal
+         installs therefore run this path foreground-only. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- task528 panic: S.O.S. morse vibration pattern (prof769 → _PanicButton act0, code62). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- task90 act28: geo-IP location fallback (HTTPS https://ipwho.is/) when no Android fix (F83/D-121). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- S14: ConnectivityManager (WifiInfoReader SSID NetworkCallback fallback) needs network state.
+         A normal permission, auto-granted at install — its absence would SecurityException that path. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- F89 audit (revisited, D-130): the no-Location SSID path's in-process `dumpsys wifi`
+         (DumpsysWifiSsidStrategy) needs android.permission.DUMP. It is signature|privileged but ALSO
+         carries the `development` protection flag, so — exactly like WRITE_SECURE_SETTINGS above — a
+         user can grant it once over ADB (`adb shell pm grant <pkg> android.permission.DUMP`). Declared
+         so that grant takes effect; ungranted the `dumpsys wifi` exec is permission-denied and the SSID
+         read simply falls through to the next strategy (Shizuku/root `cmd wifi status` → Location). -->
+    <uses-permission android:name="android.permission.DUMP"
+        tools:ignore="ProtectedPermissions" />
+
+
+    <!-- Android 11+ package visibility: see launchable apps so the per-app context-rule picker is
+         not empty (G2-F14). Mirrors Tasker's app-list query for prof762 _ContextAppChanged. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".app.AabApplication"
+        android:allowBackup="true"
+        android:backupAgent=".app.backup.SettingsBackupAgent"
+        android:fullBackupOnly="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="${appLabel}"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.TideoAutoBrightness">
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
+
+        <activity
+            android:name=".app.MainActivity"
+            android:exported="true"
+            android:configChanges="locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".app.runtime.AmbientMonitoringService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Continuous ambient-light monitoring to drive adaptive screen brightness" />
+        </service>
+
+        <service
+            android:name=".app.runtime.BrightnessTileService"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_brightness"
+            android:label="Auto Brightness"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".app.runtime.BootCompletedReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Home-screen dashboard widget (Brightness / lux / profile / context + service toggle &
+             reset). updatePeriodMillis=0: never polled — repainted event-driven from the running
+             service's publish path. Exported ONLY for the system's APPWIDGET_UPDATE; the custom
+             TOGGLE/RESET button actions live in the non-exported WidgetActionReceiver below (D-147:
+             hosting them here let any co-installed app toggle the service via an explicit intent). -->
+        <receiver
+            android:name=".app.widget.DashboardWidgetProvider"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dashboard_widget_info" />
+        </receiver>
+
+        <!-- The widget buttons' broadcast target (D-147): NOT exported — reachable only via the
+             app's own explicit PendingIntents, never by a third-party app. -->
+        <receiver
+            android:name=".app.widget.WidgetActionReceiver"
+            android:exported="false" />
+
+        <!-- D-157: the external intent-control surface for automation frameworks (Tasker / MacroDroid).
+             Deliberately EXPORTED (this is the whole point — third-party automation apps send these),
+             re-opening the class D-147 closed. Made safe NOT by a permission/secret but by an opt-in
+             runtime gate (ControlPrefsStore.externalControlEnabled, default OFF, the receiver's first
+             check): while off, ControlReceiver ignores every action. No new manifest permission. -->
+        <receiver
+            android:name=".app.control.ControlReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.tideo.autobrightness.control.SERVICE_ON" />
+                <action android:name="com.tideo.autobrightness.control.SERVICE_OFF" />
+                <action android:name="com.tideo.autobrightness.control.SERVICE_TOGGLE" />
+                <action android:name="com.tideo.autobrightness.control.PAUSE" />
+                <action android:name="com.tideo.autobrightness.control.RESUME" />
+                <action android:name="com.tideo.autobrightness.control.REAPPLY" />
+                <action android:name="com.tideo.autobrightness.control.PANIC" />
+                <action android:name="com.tideo.autobrightness.control.LOAD_PROFILE" />
+                <action android:name="com.tideo.autobrightness.control.CONTEXTS_RESUME" />
+            </intent-filter>
+        </receiver>
+
+
+        <!-- Opt-in global flash overlay (S12.7e, G2R-F50): draws the AAB debug/context flash
+             messages system-wide via an accessibility overlay. Presentation only — no event
+             consumption, no window-content retrieval. Degrades to a foreground toast when off. -->
+        <service
+            android:name=".app.runtime.AabToastAccessibilityService"
+            android:enabled="true"
+            android:exported="false"
+            android:label="Auto Brightness global flashes"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/aab_accessibility_service" />
+        </service>
+
+        <!-- Shizuku: one-time WRITE_SECURE_SETTINGS grant channel (not a runtime binder dep). -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+</manifest>

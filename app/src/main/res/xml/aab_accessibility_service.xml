@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Config for AabToastAccessibilityService (S12.7e, G2R-F50). The service is a presentation surface
+  only: it draws the AAB flash messages as a system-wide accessibility overlay and subscribes to no
+  events, so accessibilityEventTypes is omitted (an empty value fails AAPT2; DE-090).
+  canRetrieveWindowContent is false: the service never reads screen content.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/global_toasts_a11y_description"
+    android:notificationTimeout="100" />
