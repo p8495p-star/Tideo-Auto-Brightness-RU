@@ -97,7 +97,7 @@ class NotificationChannelLanguageTest {
         AmbientMonitoringService.activityLocalesInitialized = false
         app.openFileOutput(
             "androidx.appcompat.app.AppCompatDelegate.application_locales_record_file", Context.MODE_PRIVATE,
-        ).use { it.write("<locales application_locales=\\"ru\\"/>".toByteArray()) }
+        ).use { it.write("<locales application_locales=\"ru\"/>".toByteArray()) }
         val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
         try {
             val manager = app.getSystemService(NotificationManager::class.java)
