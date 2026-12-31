@@ -45,6 +45,11 @@ class NotificationChannelLanguageTest {
             assertEquals("环境光监测", manager.getNotificationChannel("ambient_monitoring").name.toString())
             assertEquals("手动调节", manager.getNotificationChannel("manual_override").name.toString())
 
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ru"))
+
+            assertEquals("Контроль окружающего освещения", manager.getNotificationChannel("ambient_monitoring").name.toString())
+            assertEquals("Ручное управление", manager.getNotificationChannel("manual_override").name.toString())
+
             app.openFileOutput(
                 "androidx.appcompat.app.AppCompatDelegate.application_locales_record_file", Context.MODE_PRIVATE,
             ).use { it.write("<locales application_locales=\"en\"/>".toByteArray()) }
