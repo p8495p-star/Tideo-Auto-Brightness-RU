@@ -1,0 +1,133 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Translation checks, tests, lint and debug APK
+    runs-on: ubuntu-26.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d137f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: ''
+
+      - name: Cache Gradle
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Verify Russian translation coverage and format arguments
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          base_path = Path("app/src/main/res/values/strings.xml")
+          ru_path = Path("app/src/main/res/values-ru/strings.xml")
+          base = ET.parse(base_path).getroot()
+          ru = ET.parse(ru_path).getroot()
+
+          def named_children(root, tag):
+              return {node.attrib["name"]: node for node in root.findall(tag)}
+
+          base_strings = named_children(base, "string")
+          ru_strings = named_children(ru, "string")
+          required = {
+              name: node for name, node in base_strings.items()
+              if node.attrib.get("translatable", "true").lower() != "false"
+          }
+          missing = sorted(set(required) - set(ru_strings))
+          duplicate_names = []
+          names = [node.attrib["name"] for node in ru.findall("string")]
+          duplicate_names = sorted({name for name in names if names.count(name) > 1})
+
+          placeholder_re = re.compile(r"%(?:[0-9]+\\$[sd]|%)")
+          mismatches = []
+          for name, source_node in required.items():
+              target_node = ru_strings.get(name)
+              if target_node is None:
+                  continue
+              source_args = sorted(placeholder_re.findall("".join(source_node.itertext())))
+              target_args = sorted(placeholder_re.findall("".join(target_node.itertext())))
+              if source_args != target_args:
+                  mismatches.append((name, source_args, target_args))
+
+          base_arrays = named_children(base, "string-array")
+          ru_arrays = named_children(ru, "string-array")
+          array_errors = []
+          for name, source_node in base_arrays.items():
+              target_node = ru_arrays.get(name)
+              if target_node is None or len(source_node.findall("item")) != len(target_node.findall("item")):
+                  array_errors.append(name)
+
+          base_plurals = named_children(base, "plurals")
+          ru_plurals = named_children(ru, "plurals")
+          plural_errors = []
+          for name, source_node in base_plurals.items():
+              target_node = ru_plurals.get(name)
+              if target_node is None:
+                  plural_errors.append(name)
+                  continue
+              source_quantities = {item.attrib.get("quantity") for item in source_node.findall("item")}
+              target_quantities = {item.attrib.get("quantity") for item in target_node.findall("item")}
+              if not source_quantities.issubset(target_quantities):
+                  plural_errors.append(name)
+
+          if missing or duplicate_names or mismatches or array_errors or plural_errors:
+              print("Russian translation validation failed:")
+              print("Missing keys:", missing)
+              print("Duplicate keys:", duplicate_names)
+              print("Format argument mismatches:", mismatches)
+              print("String-array errors:", array_errors)
+              print("Plural errors:", plural_errors)
+              sys.exit(1)
+
+          print(f"Russian locale OK: {len(required)} translated strings, "
+                f"{len(base_arrays)} arrays, {len(base_plurals)} plural resources.")
+          PY
+
+      - name: Run unit tests, lint and assemble debug APK
+        run: ./gradlew --no-daemon -PwarningsAsErrors=true :domain:test :platform:test :app:testDebugUnitTest :platform:lintDebug :app:lintDebug :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tideo-auto-brightness-ru-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
