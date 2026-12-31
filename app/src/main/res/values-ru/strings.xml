@@ -734,4 +734,52 @@
     <string name="pd_daltonizer_label">Коррекция цветов</string>
     <string name="pd_daltonizer_off">Выключено</string>
 
+
+    <string name="pd_daltonizer_grayscale">Оттенки серого</string>
+    <string name="pd_daltonizer_protan">Протаномалия (красно-зелёная)</string>
+    <string name="pd_daltonizer_deutan">Дейтераномалия (красно-зелёная)</string>
+    <string name="pd_daltonizer_tritan">Тританомалия (сине-жёлтая)</string>
+    <string name="pd_daltonizer_custom_preserved">Android использует режим коррекции, который это приложение не распознаёт. Tideo не меняет его, поэтому применение других настроек не затронет этот режим.</string>
+    <string name="pd_use_tideo_setting">Использовать настройку Tideo</string>
+    <string name="pd_inversion">Инверсия цветов</string>
+    <string name="pd_section_screen">Экран</string>
+    <string name="pd_always_on">Всегда включённый дисплей</string>
+    <string name="pd_stay_awake">Не выключать экран при зарядке</string>
+    <string name="pd_stay_awake_help">Экран остаётся включённым при подключении любого зарядного устройства: сетевого, USB, беспроводного или док-станции.</string>
+    <string name="pd_stay_awake_custom_preserved">Android настроен на тип зарядного устройства, который это приложение не устанавливало, поэтому экран может оставаться включённым не при всех перечисленных выше типах зарядки. Tideo не меняет эту настройку, поэтому применение других параметров её не затронет.</string>
+    <string name="pd_section_experimental">Экспериментальные функции</string>
+    <string name="pd_hdr_force_sdr">Отключить HDR (экспериментально)</string>
+    <string name="pd_hdr_help">Напрямую изменяет сохранённые в Android системные предпочтения форматов HDR; при этом не используется API службы Force-SDR для преобразования HDR. Для применения или сброса изменения может потребоваться перезагрузка. Изменения HDR или режима дисплея могут на короткое время гасить экран.</string>
+    <string name="pd_hdr_custom_preserved">В Android задано пользовательское предпочтение формата HDR, которое нельзя представить этим переключателем. Tideo сохранит его; измените настройку в системных параметрах.</string>
+    <string name="pd_info_title">Об этих настройках</string>
+    <string name="pd_info_body">Наличие ключа в Settings само по себе не доказывает, что функция дисплея поддерживается. Ночной режим и постоянно включённый дисплей отображаются только тогда, когда Android сообщает о наличии соответствующих возможностей платформы. Остальные переключатели напрямую записывают сохранённые системные предпочтения; поведение зависит от производителя устройства, а для экспериментальных изменений HDR может потребоваться перезагрузка. Изменения сохраняются, пока вы не измените их снова.</string>
+    <string name="pd_profile_intro">Сохраняется вместе с профилем яркости — профили и правила контекста применяют и эти настройки.</string>
+    <string name="pd_profile_temp_clear">Использовать температуру устройства</string>
+
+    <string-array name="circadian_event_labels">
+        <item>Рассвет</item>
+        <item>Восход</item>
+        <item>Полдень</item>
+        <item>Закат</item>
+        <item>Сумерки</item>
+    </string-array>
+    <string-array name="debug_labels">
+        <item>Выключено</item>
+        <item>Пропуск анимации</item>
+        <item>Подробности анимации</item>
+        <item>Пороги оценки освещённости</item>
+        <item>Расчёты динамического масштабирования</item>
+        <item>Сведения о сверхнизкой яркости</item>
+        <item>Предварительный просмотр наложения</item>
+        <item>Показатели графиков</item>
+        <item>Автоматизация контекстов</item>
+        <item>Местоположение контекста</item>
+    </string-array>
+    <plurals name="settings_diff_changed">
+        <item quantity="one">Изменён %1$d параметр относительно значения по умолчанию (выделен золотым цветом)</item>
+        <item quantity="few">Изменены %1$d параметра относительно значений по умолчанию (выделены золотым цветом)</item>
+        <item quantity="many">Изменено %1$d параметров относительно значений по умолчанию (выделены золотым цветом)</item>
+        <item quantity="other">Изменено %1$d параметра относительно значений по умолчанию (выделены золотым цветом)</item>
+    </plurals>
+
 </resources>
