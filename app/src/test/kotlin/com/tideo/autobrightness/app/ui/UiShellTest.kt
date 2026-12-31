@@ -316,6 +316,7 @@ class UiShellTest {
     }
 
     @Test
+    @Config(sdk = [31, 32])
     fun languagePicker_selectsRussian() {
         val previousLocales = AppCompatDelegate.getApplicationLocales()
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
