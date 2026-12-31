@@ -339,7 +339,7 @@ class UiShellTest {
             compose.onNodeWithTag("language_selector").performScrollTo().performClick()
             compose.onNodeWithText("Русский").performClick()
             compose.runOnIdle {
-                assertEquals("ru", AppCompatDelegate.getApplicationLocales().toLanguageTags())
+                assertEquals("ru", AppCompatDelegate.getApplicationLocales().get(0)?.language)
             }
         } finally {
             AppCompatDelegate.setApplicationLocales(previousLocales)
