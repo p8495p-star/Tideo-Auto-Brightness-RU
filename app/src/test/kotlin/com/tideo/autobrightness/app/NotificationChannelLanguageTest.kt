@@ -45,11 +45,6 @@ class NotificationChannelLanguageTest {
             assertEquals("环境光监测", manager.getNotificationChannel("ambient_monitoring").name.toString())
             assertEquals("手动调节", manager.getNotificationChannel("manual_override").name.toString())
 
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ru"))
-
-            assertEquals("Контроль окружающего освещения", manager.getNotificationChannel("ambient_monitoring").name.toString())
-            assertEquals("Ручное управление", manager.getNotificationChannel("manual_override").name.toString())
-
             app.openFileOutput(
                 "androidx.appcompat.app.AppCompatDelegate.application_locales_record_file", Context.MODE_PRIVATE,
             ).use { it.write("<locales application_locales=\"en\"/>".toByteArray()) }
@@ -63,6 +58,13 @@ class NotificationChannelLanguageTest {
             assertEquals("Ambient monitoring", manager.getNotificationChannel("ambient_monitoring").name.toString())
             assertEquals("Manual override", manager.getNotificationChannel("manual_override").name.toString())
             assertEquals(0, serviceController.get().runtimeStartCount)
+
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ru"))
+
+            assertEquals("Контроль окружающего освещения", manager.getNotificationChannel("ambient_monitoring").name.toString())
+            assertEquals("Ручное управление", manager.getNotificationChannel("manual_override").name.toString())
+
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
 
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
             app.openFileOutput(
@@ -85,6 +87,25 @@ class NotificationChannelLanguageTest {
             AmbientMonitoringService.activityLocalesInitialized = false
             worker.shutdown()
             check(worker.awaitTermination(10, TimeUnit.SECONDS))
+        }
+    }
+
+    @Test
+    @Config(sdk = [31, 32])
+    fun coldServiceStart_usesSavedRussianLocaleWithoutAnActivity() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        AmbientMonitoringService.activityLocalesInitialized = false
+        app.openFileOutput(
+            "androidx.appcompat.app.AppCompatDelegate.application_locales_record_file", Context.MODE_PRIVATE,
+        ).use { it.write("<locales application_locales="ru"/>".toByteArray()) }
+        val controller = Robolectric.buildService(AmbientMonitoringService::class.java).create()
+        try {
+            val manager = app.getSystemService(NotificationManager::class.java)
+            assertEquals("Контроль окружающего освещения", manager.getNotificationChannel("ambient_monitoring").name.toString())
+            assertEquals("Ручное управление", manager.getNotificationChannel("manual_override").name.toString())
+        } finally {
+            controller.destroy()
+            app.deleteFile("androidx.appcompat.app.AppCompatDelegate.application_locales_record_file")
         }
     }
 
