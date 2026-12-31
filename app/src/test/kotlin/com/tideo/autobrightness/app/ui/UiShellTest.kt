@@ -316,6 +316,37 @@ class UiShellTest {
     }
 
     @Test
+    fun languagePicker_selectsRussian() {
+        val previousLocales = AppCompatDelegate.getApplicationLocales()
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
+        try {
+            compose.setContent {
+                MaterialTheme {
+                    OnboardingContent(
+                        state = OnboardingUiState(),
+                        onRequestNotifications = {},
+                        onRequestWriteSettings = {},
+                        onRequestLocation = {},
+                        onOpenAppInfo = {},
+                        onCopyAdb = {},
+                        onRequestShizuku = {},
+                        onTryRoot = {},
+                        onRequestUsageAccess = {},
+                        onDone = {},
+                    )
+                }
+            }
+            compose.onNodeWithTag("language_selector").performScrollTo().performClick()
+            compose.onNodeWithText("Русский").performClick()
+            compose.runOnIdle {
+                assertEquals("ru", AppCompatDelegate.getApplicationLocales().toLanguageTags())
+            }
+        } finally {
+            AppCompatDelegate.setApplicationLocales(previousLocales)
+        }
+    }
+
+    @Test
     fun onboardingContent_rendersStepsAndCompletes() {
         var done = false
         compose.setContent {
