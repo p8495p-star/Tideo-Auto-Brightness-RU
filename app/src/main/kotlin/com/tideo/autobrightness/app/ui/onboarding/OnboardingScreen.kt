@@ -275,6 +275,7 @@ private fun OnboardingLanguageCard() {
     var expanded by remember { mutableStateOf(false) }
     val english = stringResource(R.string.language_english)
     val simplifiedChinese = stringResource(R.string.language_simplified_chinese)
+    val russian = stringResource(R.string.language_russian)
     val systemDefault = stringResource(R.string.language_system_default)
     val currentLanguage = if (AppCompatDelegate.getApplicationLocales().isEmpty) {
         systemDefault
@@ -293,7 +294,7 @@ private fun OnboardingLanguageCard() {
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    listOf("" to systemDefault, "en" to english, "zh-Hans" to simplifiedChinese).forEach { (tag, label) ->
+                    listOf("" to systemDefault, "en" to english, "zh-Hans" to simplifiedChinese, "ru" to russian).forEach { (tag, label) ->
                         DropdownMenuItem(text = { Text(label) }, onClick = {
                             expanded = false
                             AppCompatDelegate.setApplicationLocales(
